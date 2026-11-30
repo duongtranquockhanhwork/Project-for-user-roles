@@ -21,14 +21,13 @@ permission check, a record-level ownership or course-assignment check, and datab
 ## 1. Submission contents
 
 <!-- tree:start -->
-The project folder follows the layout required by the assignment (rename it to `ClassID_GroupID_StudentID`
-or build the archive with `tools/package_submission.py`, see Section 7):
+The submitted archive (built with `tools/package_submission.py`, see Section 7) has the layout required by
+the assignment:
 
 ```
 ClassID_GroupID_StudentID/
 ├── README.md               ← this file (how to run and grade the project)
-├── report/               ← report.pdf (written report), report.docx, Kich_ban_demo.docx (demo script), assignment PDF
-├── demo-video-link.txt     ← link to the demonstration video
+├── report.pdf              ← written report
 ├── source/                 ← Flask application (source/README.md = technical documentation)
 ├── database/
 │   ├── schema.sql          ← tables, constraints, triggers, grants
@@ -36,12 +35,15 @@ ClassID_GroupID_StudentID/
 │   └── init/               ← creates the least-privilege DB role
 ├── tests/                  ← 62 automated security tests (pytest) + screenshot script
 ├── evidence/               ← test results, HTTP traces, screenshots
-├── contribution/           ← member-a.pdf, member-b.pdf, member-c.pdf (+ editable .md sources)
+├── contribution/           ← member-a.pdf, member-b.pdf, member-c.pdf
+├── demo-video-link.txt     ← link to the demonstration video
 ├── docker-compose.yml      ← starts the database and the web application
-├── .env.example            ← template for the secrets file
-├── docs/                   ← DFD, report and contribution builders, group information
-└── tools/                  ← package_submission.py (creates the submission .zip)
+└── .env.example            ← template for the secrets file
 ```
+
+In the Git repository the report and its sources are in `report/`, the contribution sources are the `.md`
+files in `contribution/`, and `docs/` and `tools/` hold the DFD, the report/contribution builders and the
+packaging script.
 <!-- tree:end -->
 
 ---
@@ -206,18 +208,19 @@ python tests/capture_screenshots.py
 
 ## 6. Report and video
 
-* Written report: [`report/report.pdf`](report/report.pdf). Chapters 1–9 are the main body (10 pages);
-  Appendix A is the system demonstration (every screen, by role), Appendix B the complete test table and
-  Appendix C the requirement traceability; References are the last section.
-* Demonstration video: see [`demo-video-link.txt`](demo-video-link.txt); the recording script is `report/Kich_ban_demo.docx`.
+* Written report: `report.pdf` (`report/report.pdf` in the repository). The main body (Chapters 1–9 and the
+  individual contribution summary) is 10 pages; Appendix A shows the key evidence screens (all 54 screenshots
+  are in `evidence/screenshots/`), Appendix B the complete test table and Appendix C the requirement
+  traceability; References are the last section.
+* Demonstration video: see [`demo-video-link.txt`](demo-video-link.txt); the recording script is `report/Kich_ban_demo.docx` in the repository.
 * Individual contribution statements: `contribution/member-a.pdf`, `member-b.pdf` and `member-c.pdf`.
 
 ---
 
 ## 7. Build the submission package
 
-Add the repository link to `contribution/member-*.md` (section 2, "Repository commits") and rebuild the
-statements:
+Each member completes their statement in `contribution/<Name>.md` (commits, hours worked, date) and the
+statements are rebuilt as `member-a.pdf`, `member-b.pdf` and `member-c.pdf` (order taken from `docs/group.json`):
 
 ```bash
 python docs/build_contributions.py
@@ -230,5 +233,6 @@ Fill in `class_id` and `group_id` in `docs/group.json`, then run:
 python tools/package_submission.py --student-id 523H0040
 ```
 
-The script checks that every required item exists and creates `dist/ClassID_GroupID_StudentID.zip`. It never
-includes `.env`, the `.git` folder or caches.
+The script checks that every required item exists and creates `dist/ClassID_GroupID_StudentID.zip` with the
+layout of Section 1 (`report/report.pdf` becomes `report.pdf`). It never includes `.env`, the `.git` folder,
+caches or the report working files.

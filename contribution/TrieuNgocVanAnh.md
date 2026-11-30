@@ -70,7 +70,7 @@ Duong Tran Quoc Khanh; my own commits follow in the repository history.
   application routes and user interface, self-registration, classes and grading, account self-service and the
   password-reset workflow, and wrote report Chapters 2 and 5.
 - **Nguyen Vo Thanh Tu** built the database schema, the least-privilege grants, the guard triggers and
-  the hash-chained audit log, wrote the 58 automated tests and the evidence capture, and wrote report Chapters 6
+  the hash-chained audit log, wrote the 62 automated tests and the evidence capture, and wrote report Chapters 6
   and 7 and the appendices.
 
 ## 7. Review of the complete submission

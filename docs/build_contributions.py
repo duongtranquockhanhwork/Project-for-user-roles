@@ -1,7 +1,10 @@
-"""Convert contribution/member-*.md to PDF (contribution/member-*.pdf).
+"""Convert each member's contribution/<Name>.md to contribution/member-a.pdf, member-b.pdf, member-c.pdf.
+
+The order of the members (A, B, C) and their .md file names come from docs/group.json.
 
 Usage:  python docs/build_contributions.py
 """
+import json
 import pathlib
 
 from markdown_it import MarkdownIt
@@ -22,12 +25,15 @@ def main():
         except Exception:
             browser = p.chromium.launch(headless=True)
         page = browser.new_page()
-        for src in sorted((ROOT / "contribution").glob("member-*.md")):
+        group = json.loads((ROOT / "docs" / "group.json").read_text(encoding="utf-8"))
+        for letter, member in zip("abc", group["members"]):
+            src = ROOT / "contribution" / member["file"]
+            out = ROOT / "contribution" / f"member-{letter}.pdf"
             page.set_content(f"<html><head><meta charset='utf-8'><style>{CSS}</style></head>"
                              f"<body>{md.render(src.read_text(encoding='utf-8'))}</body></html>")
-            page.pdf(path=str(src.with_suffix(".pdf")), format="A4",
+            page.pdf(path=str(out), format="A4",
                      margin={"top": "18mm", "bottom": "18mm", "left": "18mm", "right": "18mm"})
-            print("written", src.with_suffix(".pdf").name)
+            print("written", out.name, "<-", src.name)
         browser.close()
 
 

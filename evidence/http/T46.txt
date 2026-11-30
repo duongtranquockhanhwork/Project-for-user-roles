@@ -1,37 +1,37 @@
-Evidence for T46 - generated 2026-11-10 23:39:27
+Evidence for T46 - generated 2026-11-30 22:42:10
 Target: http://localhost:8000
 
 ### short password
 > POST /register
-> body: full_name=Registered+Student&username=reg26fc82&email=reg26fc82%40student.example.edu&password=[REDACTED]&confirm_password=[REDACTED]
+> body: full_name=Registered+Student&username=reg78af6a&email=reg78af6a%40student.example.edu&password=[REDACTED]&confirm_password=[REDACTED]
 < HTTP 400
 < Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
-< page text: Create account · University Records System UniRecords University Records System Your academic life, in one place. Follow your classes, see every grade component and your averages, and keep your contact details up to date. Grades & averages Process, midterm and final scores with your course totals. Class catalog Browse open classes and join them in one click. For the whole faculty Students, lecturers and the registrar's office. Faculty of Information Technology · Ton Duc Thang University Create your student account A new student profile with its own student code is created for you. Password mus
+< page text: Create account · University Records System Create your student account You get the Student role and a new student code. Lecturer and staff accounts are created by the administrator. Password must be 12-128 characters. Full name Username 3–32 characters: lowercase letters, digits, dot or underscore Email Password At least 12 characters Confirm password Create account Already have an account? Sign in UniRecords · Faculty of Information Technology, Ton Duc Thang University
 
 ### confirmation mismatch
 > POST /register
-> body: full_name=Registered+Student&username=reg059a6a&email=reg059a6a%40student.example.edu&password=[REDACTED]&confirm_password=[REDACTED]
+> body: full_name=Registered+Student&username=regca2fb7&email=regca2fb7%40student.example.edu&password=[REDACTED]&confirm_password=[REDACTED]
 < HTTP 400
 < Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
-< page text: Create account · University Records System UniRecords University Records System Your academic life, in one place. Follow your classes, see every grade component and your averages, and keep your contact details up to date. Grades & averages Process, midterm and final scores with your course totals. Class catalog Browse open classes and join them in one click. For the whole faculty Students, lecturers and the registrar's office. Faculty of Information Technology · Ton Duc Thang University Create your student account A new student profile with its own student code is created for you. The two pass
+< page text: Create account · University Records System Create your student account You get the Student role and a new student code. Lecturer and staff accounts are created by the administrator. The two passwords do not match. Full name Username 3–32 characters: lowercase letters, digits, dot or underscore Email Password At least 12 characters Confirm password Create account Already have an account? Sign in UniRecords · Faculty of Information Technology, Ton Duc Thang University
 
 ### password contains username
 > POST /register
 > body: full_name=Registered+Student&username=alice99&email=alice99%40student.example.edu&password=[REDACTED]&confirm_password=[REDACTED]
 < HTTP 400
 < Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
-< page text: Create account · University Records System UniRecords University Records System Your academic life, in one place. Follow your classes, see every grade component and your averages, and keep your contact details up to date. Grades & averages Process, midterm and final scores with your course totals. Class catalog Browse open classes and join them in one click. For the whole faculty Students, lecturers and the registrar's office. Faculty of Information Technology · Ton Duc Thang University Create your student account A new student profile with its own student code is created for you. The password
+< page text: Create account · University Records System Create your student account You get the Student role and a new student code. Lecturer and staff accounts are created by the administrator. The password must not contain the username. Full name Username 3–32 characters: lowercase letters, digits, dot or underscore Email Password At least 12 characters Confirm password Create account Already have an account? Sign in UniRecords · Faculty of Information Technology, Ton Duc Thang University
 
 ### existing username
 > POST /register
 > body: full_name=Registered+Student&username=student01&email=student01%40student.example.edu&password=[REDACTED]&confirm_password=[REDACTED]
 < HTTP 400
 < Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
-< page text: Create account · University Records System UniRecords University Records System Your academic life, in one place. Follow your classes, see every grade component and your averages, and keep your contact details up to date. Grades & averages Process, midterm and final scores with your course totals. Class catalog Browse open classes and join them in one click. For the whole faculty Students, lecturers and the registrar's office. Faculty of Information Technology · Ton Duc Thang University Create your student account A new student profile with its own student code is created for you. This usernam
+< page text: Create account · University Records System Create your student account You get the Student role and a new student code. Lecturer and staff accounts are created by the administrator. This username is already taken. Full name Username 3–32 characters: lowercase letters, digits, dot or underscore Email Password At least 12 characters Confirm password Create account Already have an account? Sign in UniRecords · Faculty of Information Technology, Ton Duc Thang University
 
 ### invalid username
 > POST /register
 > body: full_name=Registered+Student&username=Bad+User%21&email=Bad+User%21%40student.example.edu&password=[REDACTED]&confirm_password=[REDACTED]
 < HTTP 400
 < Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
-< page text: Create account · University Records System UniRecords University Records System Your academic life, in one place. Follow your classes, see every grade component and your averages, and keep your contact details up to date. Grades & averages Process, midterm and final scores with your course totals. Class catalog Browse open classes and join them in one click. For the whole faculty Students, lecturers and the registrar's office. Faculty of Information Technology · Ton Duc Thang University Create your student account A new student profile with its own student code is created for you. Username has
+< page text: Create account · University Records System Create your student account You get the Student role and a new student code. Lecturer and staff accounts are created by the administrator. Username has an invalid format. Email has an invalid format. Full name Username 3–32 characters: lowercase letters, digits, dot or underscore Email Password At least 12 characters Confirm password Create account Already have an account? Sign in UniRecords · Faculty of Information Technology, Ton Duc Thang University

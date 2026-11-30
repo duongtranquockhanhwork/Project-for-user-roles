@@ -1,21 +1,22 @@
 """Create the submission archive ClassID_GroupID_StudentID.zip.
 
-The project folder already follows the layout required by the assignment:
+The archive has exactly the layout required by the assignment:
 
     ClassID_GroupID_StudentID/
     ├── README.md
-    ├── report/report.pdf
+    ├── report.pdf                 (copied from report/report.pdf)
     ├── source/
-    ├── database/  (schema.sql, seed-data.sql)
+    ├── database/  (schema.sql, seed-data.sql, init/00-create-roles.sql)
     ├── tests/
     ├── evidence/
     ├── contribution/  (member-a.pdf, member-b.pdf, member-c.pdf)
-    └── demo-video-link.txt
+    ├── demo-video-link.txt
+    ├── docker-compose.yml         (needed to run the system, see README)
+    └── .env.example               (template for the git-ignored .env)
 
-(plus docker-compose.yml, .env.example and docs/, which are needed to run and
-rebuild the project). This script checks that every required item exists and
-zips the folder under the required name. Secrets (.env), the git repository and
-caches are never included.
+Working files (report sources, report builders, the assignment PDF, the demo
+script, contribution .md sources), secrets (.env), the git repository and
+caches are not included.
 
 Usage (from the project folder):
     python tools/package_submission.py --student-id 523H0040
@@ -27,19 +28,32 @@ import pathlib
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-REQUIRED = ["README.md", "report/report.pdf", "source", "database/schema.sql", "database/seed-data.sql",
-            "database/init/00-create-roles.sql", "docker-compose.yml", ".env.example", "tests",
-            "evidence", "contribution/member-a.pdf", "contribution/member-b.pdf", "contribution/member-c.pdf",
-            "demo-video-link.txt"]
-SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", "dist", "build", "results", ".venv", "venv", "template"}
-SKIP_FILES = {".env"}
+
+# archive path -> source path (files)
+FILES = {
+    "README.md": "README.md",
+    "report.pdf": "report/report.pdf",
+    "database/schema.sql": "database/schema.sql",
+    "database/seed-data.sql": "database/seed-data.sql",
+    "database/init/00-create-roles.sql": "database/init/00-create-roles.sql",
+    "contribution/member-a.pdf": "contribution/member-a.pdf",
+    "contribution/member-b.pdf": "contribution/member-b.pdf",
+    "contribution/member-c.pdf": "contribution/member-c.pdf",
+    "demo-video-link.txt": "demo-video-link.txt",
+    "docker-compose.yml": "docker-compose.yml",
+    ".env.example": ".env.example",
+}
+DIRS = ["source", "tests", "evidence"]                 # copied recursively
+SKIP_DIRS = {"__pycache__", ".pytest_cache", "results", ".venv", "venv"}
+SKIP_SUFFIXES = {".pyc"}
 
 
-def included(path):
-    rel = path.relative_to(ROOT)
-    if any(part in SKIP_DIRS for part in rel.parts[:-1]) or rel.name in SKIP_FILES:
-        return False
-    return not rel.name.endswith(".pyc") and rel.parts[0] != "dist"
+def dir_files(name):
+    for p in sorted((ROOT / name).rglob("*")):
+        rel = p.relative_to(ROOT)
+        if p.is_file() and not SKIP_DIRS.intersection(rel.parts) and p.suffix not in SKIP_SUFFIXES \
+                and p.name != ".env":
+            yield rel.as_posix(), p
 
 
 def main():
@@ -53,21 +67,25 @@ def main():
         if not value or value.startswith("<"):
             raise SystemExit(f"Set the {label} in docs/group.json or pass it on the command line.")
 
-    missing = [item for item in REQUIRED if not (ROOT / item).exists()]
+    missing = [src for src in FILES.values() if not (ROOT / src).is_file()]
+    missing += [d for d in DIRS if not (ROOT / d).is_dir()]
     if missing:
         raise SystemExit(f"Missing required items: {missing}")
     link = (ROOT / "demo-video-link.txt").read_text(encoding="utf-8")
     if "<paste" in link:
         print("WARNING: demo-video-link.txt still contains the placeholder - paste the video link first.")
 
+    entries = [(arc, ROOT / src) for arc, src in FILES.items()]
+    for d in DIRS:
+        entries += list(dir_files(d))
+
     name = f"{args.class_id}_{args.group_id}_{args.student_id}"
     out = ROOT / "dist" / f"{name}.zip"
     out.parent.mkdir(exist_ok=True)
-    files = sorted(p for p in ROOT.rglob("*") if p.is_file() and included(p))
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zf:
-        for p in files:
-            zf.write(p, f"{name}/{p.relative_to(ROOT).as_posix()}")
-    print(f"{len(files)} files -> {out.relative_to(ROOT)}")
+        for arc, path in entries:
+            zf.write(path, f"{name}/{arc}")
+    print(f"{len(entries)} files -> {out.relative_to(ROOT)} ({out.stat().st_size / 1e6:.1f} MB)")
 
 
 if __name__ == "__main__":

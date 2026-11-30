@@ -8,22 +8,22 @@
       "name": "Trieu Ngoc Van Anh",
       "student_id": "524H0005",
       "responsibility": "Threat modeling and access-control design",
-      "summary": "Threat model (assets, trust boundaries, DFD, 12 threats), security requirements, access-control matrix and policy explanation, role permissions and conflicts, remaining-risk review; report chapters 1, 3, 4 and 8; demo segment 1.",
-      "file": "member-a.md"
+      "summary": "Threat model (assets, trust boundaries, DFD, 12 threats), security requirements, access-control matrix and policy, remaining-risk review; report chapters 1, 3, 4 and 8; demo segment 1.",
+      "file": "TrieuNgocVanAnh.md"
     },
     {
       "name": "Duong Tran Quoc Khanh",
       "student_id": "523H0040",
       "responsibility": "Authentication, authorization and implementation",
-      "summary": "Authentication (Argon2id, lockout, sessions, CSRF), default-deny authorization with record-level scopes, application routes and user interface, registration, classes and four-component grading, account self-service and password reset; report chapters 2 and 5; demo segment 2.",
-      "file": "member-b.md"
+      "summary": "Authentication (Argon2id, lockout, sessions, CSRF), default-deny and record-level authorization, routes and user interface, classes and grading, account self-service and password reset; report chapters 2 and 5; demo segment 2.",
+      "file": "DuongTranQuocKhanh.md"
     },
     {
       "name": "Nguyen Vo Thanh Tu",
       "student_id": "523H0189",
       "responsibility": "Database security, testing and audit logging",
-      "summary": "Database schema, least-privilege grants and guard triggers, append-only hash-chained audit log, Docker set-up, 58 automated tests, evidence and screenshots; report chapters 6 and 7 and the appendices; demo segment 3.",
-      "file": "member-c.md"
+      "summary": "Database schema, least-privilege grants and guard triggers, hash-chained append-only audit log, Docker set-up, 62 automated tests and evidence; report chapters 6, 7 and appendices; demo segment 3.",
+      "file": "NguyenVoThanhTu.md"
     }
   ]
 }

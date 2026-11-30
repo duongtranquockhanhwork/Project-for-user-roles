@@ -32,6 +32,7 @@ OUT_DOCX = SRC / "report" / "report.docx"             # editable copy
 OUT_PDF = SRC / "report" / "report.pdf"                                   # submitted report
 SHOTS = SRC / "evidence" / "screenshots"
 BUILD = SRC / "docs" / "build"
+BASE_REPORT = BUILD / "base-report.docx"   # copy of an earlier report.docx, used when the template is missing
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 TEXT_WIDTH_DXA = 8788           # A4 minus template margins (3.5 cm + 2.0 cm)
@@ -94,7 +95,7 @@ class Builder:
             self.fig = self.tab = 0
             text = f"CHAPTER {self.chapter}. {text}"
         jc = '<w:jc w:val="center"/>' if center else ""
-        pb = "<w:pageBreakBefore/>" if page_break else ""
+        pb = "<w:pageBreakBefore/>" if page_break else '<w:pageBreakBefore w:val="0"/>'
         self._add(f'<w:p {nsdecls("w")}><w:pPr><w:pStyle w:val="Heading1"/>{pb}'
                   f'<w:spacing w:after="300"/>{jc}<w:rPr><w:color w:val="auto"/></w:rPr></w:pPr>'
                   f'<w:r><w:rPr><w:b/><w:bCs/><w:color w:val="auto"/><w:sz w:val="30"/>'
@@ -217,7 +218,8 @@ def add_caption_styles(doc):
             st.font.italic = True
     # slightly tighter table of contents so it fits on one page
     for name in ("toc 1", "toc 2"):
-        doc.styles[name].paragraph_format.space_after = Pt(3)
+        doc.styles[name].paragraph_format.space_after = Pt(1)
+        doc.styles[name].paragraph_format.space_before = Pt(0)
     # entries of the list of figures / tables (TOC level 9): plain text, dotted right tab
     try:
         toc9 = doc.styles["toc 9"]
@@ -337,6 +339,22 @@ def front_matter(doc, group):
         el.getparent().remove(el)
 
 
+def reuse_front_matter(doc):
+    """Fallback when the faculty template is not available: start from a previous build of the
+    report, keep its finished front matter (cover, declaration, TOC, lists, abstract) and drop
+    everything from CHAPTER 1 on, so the chapters can be generated again."""
+    body = doc.element.body
+    paras = list(body.iterchildren())
+    start = next(i for i, el in enumerate(paras)
+                 if el.tag == W + "p" and "".join(t.text or "" for t in el.iter(W + "t")).startswith("CHAPTER 1."))
+    for el in paras[start:-1]:
+        body.remove(el)
+    for el in body.iter(W + "p"):
+        text = "".join(t.text or "" for t in el.iter(W + "t"))
+        if text.startswith("This report documents"):
+            set_text(el, ABSTRACT)
+
+
 ABBREVIATIONS = [
     ("RBAC", "Role-Based Access Control"),
     ("IDOR", "Insecure Direct Object Reference"),
@@ -370,7 +388,7 @@ ABSTRACT = (
     "can change their password, and forgotten passwords are reset through an administrator-approved workflow "
     "in which no one, not even the administrator, ever sees a stored password. "
     "An automated suite of 62 security tests, including the 20 mandatory tests, passed completely. The report "
-    "closes with seven remaining risks and the improvements recommended for each.")
+    "closes with eight remaining risks and the improvements recommended for each.")
 
 
 def chapters(bld, results, img, group):
@@ -379,34 +397,26 @@ def chapters(bld, results, img, group):
 
     # ------------------------------------------------------------------ 1
     bld.h1("INTRODUCTION")
-    bld.h2("1.1 Background and Objectives")
     bld.p("Broken access control is ranked first in the OWASP Top 10: a single missing check lets one user read "
           "or change another user's data, and in university records that means personal data and grades. The "
           "objective is to secure such a system end to end: identify the threats, define an explicit "
           "access-control policy, implement it on the server and in the database, verify it with repeatable "
-          "tests, and review the remaining risks.")
-    bld.h2("1.2 Scope and Group Organization")
-    lead = "; ".join(f"{m['name']}: {m['responsibility'].lower()}" for m in group["members"])
-    bld.p("The scope covers authentication, sessions, roles, server-side and record-level authorization, the "
-          "academic features, database security, validation, output encoding and audit logging. Primary "
-          "responsibilities were " + lead + ". All members reviewed the complete submission.")
+          "tests, and review the remaining risks. Member responsibilities are summarized at the end of the report.")
 
     # ------------------------------------------------------------------ 2
     bld.h1("SYSTEM OVERVIEW")
     bld.p("The University Records System is a server-rendered web application written in Python 3.11 with Flask "
           "3.1 and served by gunicorn. Data is stored in PostgreSQL 16. The application and the database run as "
-          "two Docker containers defined in `docker-compose.yml`; both ports are published on 127.0.0.1 only. "
-          "The seed data contains 11 demo accounts (including a disabled account and the multi-role teaching "
-          "assistant `ta01`, Student and Lecturer), five classes (IS101, DB201, NW301, SE202 and the still "
-          "unassigned AI305), six student profiles, eleven enrollments and six grade records.")
+          "two Docker containers (`docker-compose.yml`) published on 127.0.0.1 only. The seed data contains 11 demo "
+          "accounts (including a disabled account and the Student+Lecturer `ta01`), five classes, six student "
+          "profiles, eleven enrollments and six grade records.")
     bld.p("Beyond the required operations, visitors can **register a student account**, students and lecturers "
           "use a **class catalog** to join a class or take an unassigned one, the registrar **creates classes** "
           "(one lecturer, at most 30 students) and arranges their lecturer and students, and lecturers enter "
           "**four grade components** (10/20/20/50 %). Every user can change their password, and a **forgot-password** "
           "request is answered by an administrator.")
-    bld.p("The interface has a role-aware sidebar and a dashboard per role; permission lists are shown only to "
-          "administrators and auditors. Hiding links is a convenience; every decision is taken on the server "
-          "(screens in Appendix A).")
+    bld.p("Each role has its own sidebar and dashboard. Hiding links is only a convenience; every decision is "
+          "taken on the server (key screens in Appendix A).")
 
     # ------------------------------------------------------------------ 3
     bld.h1("THREAT MODEL AND SECURITY REQUIREMENTS")
@@ -466,10 +476,9 @@ def chapters(bld, results, img, group):
     # ------------------------------------------------------------------ 4
     bld.h1("ACCESS-CONTROL POLICY")
     bld.h2("4.1 Access-Control Matrix")
-    bld.p("In Table 4.1, Allow means the operation is permitted, Own means only the user's own record, Assigned "
-          "means only courses assigned to the lecturer, Deny means the operation is explicitly prohibited, and "
-          "N/A means the role has no such object. The same policy is stored in the database table "
-          "`role_permissions`, and the auditor can view it at `/audit/policy`.")
+    bld.p("Own = only the user's own record, Assigned = only courses assigned to the lecturer, Deny = explicitly "
+          "prohibited, N/A = the role has no such object. The policy is stored in `role_permissions` and shown "
+          "read-only to the auditor at `/audit/policy`.")
     A, D = "Allow", "Deny"
     bld.table("Access-control matrix", ["Resource and operation", "Student", "Lecturer", "Registrar",
                                         "Auditor", "Administrator"], [
@@ -518,13 +527,11 @@ def chapters(bld, results, img, group):
           "pairs of all of the user's roles. The union never widens a scope. For example, `ta01` "
           "(Student+Lecturer) can read their own grades (OWN) and grade SE202 (ASSIGNED), but cannot open the "
           "DB201 roster or grade their own SE202 enrollment (tests T27 and T28).")
-    bld.p("**Self-service and classes.** Registration ignores any role field and never links an existing record, "
-          "so it cannot be used to read another student's grades. Self-service class actions act only on the "
-          "user's own enrollment or teaching assignment; arranging other people remains a registrar duty "
-          "(`course.manage`, `enrollment.manage`). A lecturer may take only a class without a lecturer and in which "
-          "they are not enrolled; once the class is started (which closes enrollment) only the registrar can remove "
-          "the lecturer, and the lecturer may remove students. Renaming is denied to holders of ADMIN, AUDITOR or REGISTRAR (deny overrides); "
-          "the administrator answers reset requests but never learns the new password.")
+    bld.p("**Self-service and classes.** Registration ignores any role field and never links an existing record. "
+          "Self-service class actions affect only the user's own enrollment or teaching assignment; arranging "
+          "other people remains a registrar duty. Once a class is started only the registrar can remove its "
+          "lecturer. Renaming is denied to holders of ADMIN, AUDITOR or REGISTRAR (deny overrides), and the "
+          "administrator answers reset requests but never learns the new password.")
     bld.p("**Ownership and course-assignment checks.** Handlers load the object and call `can_access_student()` "
           "or `can_access_course()`: OWN requires `students.user_id` = session user, ASSIGNED a `course_lecturers` "
           "row. For a grade the course is taken from the stored enrollment, never from the client.")
@@ -541,9 +548,8 @@ def chapters(bld, results, img, group):
           "for 15 minutes. Each login issues a new random 256-bit token. Only its SHA-256 hash "
           "is stored in the `sessions` table, together with the CSRF token and the expiry. Logout revokes the "
           "session on the server, and disabling an account revokes all of that account's sessions "
-          "(`security.py`, `routes/auth.py`). Registration and password change apply the same policy "
-          "(12–128 characters, confirmation, not containing the username); a change needs the current password "
-          "(failures count towards lockout) and revokes other sessions. For a reset (`routes/account.py`) the "
+          "(`security.py`, `routes/auth.py`). Passwords must have 12–128 characters and must not contain the "
+          "username; a change needs the current password and revokes other sessions. For a reset (`routes/account.py`) the "
           "requester gets a 96-bit code (stored as SHA-256); after approval a temporary password is generated on "
           "reveal, shown once, valid 24 h, and forces a password change.")
     bld.h2("5.2 Authorization")
@@ -554,9 +560,7 @@ def chapters(bld, results, img, group):
           "the self-change, role-conflict and last-administrator rules.")
     bld.h2("5.3 Grading and Class Management")
     bld.p("A grade row holds four components; the course total `score` is a generated column "
-          "(0.1·P1 + 0.2·P2 + 0.2·Mid + 0.5·Final), so it cannot be written by any client and stays empty until all "
-          "components exist. The student page shows every component and a credit-weighted overall average. "
-          "Class handlers check capacity and the single-lecturer rule (both repeated by the database) and the class "
+          "(0.1·P1 + 0.2·P2 + 0.2·Mid + 0.5·Final), so no client can write it. Class handlers check capacity and the single-lecturer rule (both repeated by the database) and the class "
           "status: `is_locked` blocks self-enrollment, `started_at` keeps the lecturer and enables student removal.")
     bld.h2("5.4 Input Validation and Output Encoding")
     bld.p("`validators.py` applies allow-list rules (formats, lengths, no control characters, scores 0–10 with two "
@@ -611,7 +615,15 @@ def chapters(bld, results, img, group):
         c[0] += 1
         c[1] += r["status"] == "PASS"
         c[2].append(r["id"])
-    summary = [[k, v[0], v[1], v[0] - v[1], ", ".join(v[2])] for k, v in cats.items()]
+    def ranges(ids):
+        nums, out = sorted(int(i[1:]) for i in ids), []
+        for n in nums:
+            if out and n == out[-1][1] + 1:
+                out[-1][1] = n
+            else:
+                out.append([n, n])
+        return ", ".join(f"T{a:02d}" if a == b else f"T{a:02d}–T{b:02d}" for a, b in out)
+    summary = [[k, v[0], v[1], v[0] - v[1], ranges(v[2])] for k, v in cats.items()]
     summary.append(["**Total**", f"**{results['total']}**", f"**{results['passed']}**",
                     f"**{results['total'] - results['passed']}**", "T01–T20 mandatory, T21–T62 original"])
     bld.p(f"The final run on {results['run_at']} passed **{results['passed']} of {results['total']}** tests "
@@ -619,12 +631,10 @@ def chapters(bld, results, img, group):
           "actual results and evidence for every test is given in Appendix B.")
     bld.table("Test results by category", ["Category", "Tests", "Pass", "Fail", "Test IDs"], summary,
               [3.6, 1.2, 1.2, 1.2, 8.3], size=20)
-    bld.p("Defects were found only in three tests (T24, T35, T42) and corrected.")
 
     # ------------------------------------------------------------------ 8
     bld.h1("REMAINING RISKS AND IMPROVEMENTS")
-    bld.p("The final review checked the suggested areas against the actual code and configuration; Table 8.1 "
-          "lists the remaining limitations; role explosion is low because permissions use scopes.")
+    bld.p("Table 8.1 lists the limitations confirmed by the final review of the code and configuration.")
     bld.table("Remaining limitations", ["#", "Limitation (verified)", "L", "I", "Risk",
                                         "Recommended improvement", "Implemented"], [
         ["R1", "No multi-factor authentication.", "M", "H", "High", "TOTP/WebAuthn for staff roles.", "No"],
@@ -654,132 +664,64 @@ def chapters(bld, results, img, group):
           "protection of the audit log.")
 
     # ------------------------------------------------------- contributions
-    bld.h1("INDIVIDUAL CONTRIBUTION SUMMARY", center=True, chapter=False)
-    bld.p("Each member's full statement (tasks completed, repository commits, technical decisions, problems "
-          "solved, approximate hours and the contributions of the other members) is submitted separately in "
-          "`contribution/member-a.pdf`, `member-b.pdf` and `member-c.pdf`. All members reviewed the complete "
-          "submission.")
+    bld.h1("INDIVIDUAL CONTRIBUTION SUMMARY", center=True, chapter=False, page_break=False)
+    bld.p("Each member's full statement (tasks, commits, decisions, problems solved, hours and the other "
+          "members' contributions) is in `contribution/member-a.pdf`, `member-b.pdf` and `member-c.pdf`.")
     bld.table("Individual contribution summary", ["Member", "Primary responsibility", "Summary of contribution"],
               [[f"{m['name']}\n{m['student_id']}", m["responsibility"],
                 m.get("summary") or "<to be completed by the member>"] for m in group["members"]],
               [3.6, 4.4, 7.5], size=20)
 
     # ------------------------------------------------------ appendix A: demo
-    shots = json.loads((SHOTS / "index.json").read_text(encoding="utf-8"))
-    by_section = {}
-    for item in shots:
-        by_section.setdefault(item["section"], []).append(item)
+    # Only the key screens are printed (one or more per evidence item required by the assignment);
+    # the complete set of 54 captioned screenshots is in evidence/screenshots/ (index.json).
+    shots = {item["file"].split("-")[0]: item
+             for item in json.loads((SHOTS / "index.json").read_text(encoding="utf-8"))}
 
     from PIL import Image
 
-    def gallery(section, width=14.5):
-        for item in by_section.get(section, []):
+    def gallery(numbers, width=12.0):
+        for n in numbers:
+            item = shots[n]
             ref = f" ({item['test']})" if item["test"] else ""
             with Image.open(SHOTS / item["file"]) as im:
                 px = im.width
             # component crops (e.g. the login card) are shown at their natural scale, not stretched
-            w = width if px >= 1000 else round(width * px / 1440 * 1.45, 1)
+            w = width if px >= 1000 else round(14.5 * px / 1440 * 1.45, 1)
             bld.figure(SHOTS / item["file"], item["caption"] + ref + ".", width_cm=w)
 
     bld.appendix("A", "SYSTEM DEMONSTRATION")
-    bld.p("This appendix walks through the implemented system screen by screen, grouped by role. Every screenshot "
-          "was captured automatically from the running application by `tests/capture_screenshots.py` (seed data, "
-          "1440 × 900 viewport). The figure captions name the test case that the screen illustrates, so each "
-          "image can be traced to Appendix B.")
-    bld.h2("A.1 Interface Design")
-    bld.p("The interface, branded UniRecords, uses one calm, light layout for all roles, modelled on a "
-          "registrar's ledger: neutral grey surfaces, hairline borders and a single ink-blue accent reserved for "
-          "primary actions, the current page and key figures. A light sidebar lists only the sections that the "
-          "user's permissions allow, grouped as Overview, My studies, Classes, Academic, Administration and "
-          "Security. A top bar shows a breadcrumb, the signed-in user with their roles and a logout button. Each "
-          "page starts with a header and summary figures, followed by cards holding tables or forms. Record codes "
-          "(student codes such as S2026001 and course codes such as IS101) appear as small monospaced stamps, and "
-          "grade components and totals use tabular monospaced figures with the weight of each component shown "
-          "under its column. Status is shown by a small coloured dot with a label: green for enrolled, active "
-          "and success, red for disabled, denied and failing totals, amber for locked accounts and failures.")
-    bld.p("Interaction is enhanced by the external script `static/app.js`: a loading state on buttons, "
-          "confirmation dialogs before destructive actions (drop, disable), auto-hiding confirmation toasts, the "
-          "password visibility toggle, the mobile menu and a light/dark theme switch. The theme follows the "
-          "operating system until the user picks one with the sun/moon button; the choice is stored only in the "
-          "browser (localStorage) and a small script in the page head (`static/theme.js`) applies it before the "
-          "page is drawn. The script carries no security logic. Motion is kept "
-          "to one short fade when a page opens and quick colour changes on hover; it is disabled for users who "
-          "prefer reduced motion, and the layout adapts to mobile screens with a slide-in menu. Because the icons "
-          "are inline SVG and all styles and scripts are served from the application itself, the strict Content "
-          "Security Policy remains unchanged.")
-    bld.h2("A.2 Authentication")
-    bld.p("The sign-in page (Figure A.1) is a single centred form, following the sign-in pattern of large "
-          "services such as GitHub and Stripe: the mark, a short title, the username and password fields, and the "
-          "link to registration in a separate box below. The registration and password-reset pages use the same "
-          "layout. The password field can be "
-          "revealed with the eye button, and a link leads new students to registration. Whatever the reason "
-          "for a failure (wrong password, unknown user, disabled or locked account, or an injection payload), the "
-          "page shows the same message, as Figures A.2–A.4 show.")
-    gallery("authentication")
-    bld.h2("A.3 Self-Registration and Class Catalog")
-    bld.p("A visitor creates a student account with name, username, e-mail and a confirmed password. Invalid input "
-          "is rejected on the server with all messages at once. A successful sign-up returns to the login page with "
-          "a confirmation; the new student receives a fresh student code and can immediately join an open class "
-          "from the catalog, whose cards show lecturer, credits and seat usage.")
-    gallery("registration")
-    bld.h2("A.4 Student Portal")
-    bld.p("A student's dashboard summarises their own studies (active courses, credits, published grades and the "
-          "average) and offers quick actions. The profile page shows the official record next to a self-service "
-          "form limited to email, phone and address. The grade page lists the four components of every course, "
-          "the course total (failing totals in red) and the credit-weighted overall average. The catalog shows enrolled, open and "
-          "full classes; a class cannot be left once grades exist.")
-    gallery("student")
-    bld.h2("A.5 Lecturer Workspace")
-    bld.p("Lecturers see only their assigned classes. The roster has one input per grade component with its weight "
-          "and the computed total. After saving, a toast confirms the change, which is audited with old and new "
-          "values. For the multi-role account `ta01`, the own SE202 enrollment shows \"Own enrollment\" instead "
-          "of inputs; the server and the database trigger reject such a request anyway (T27). A Class status card "
-          "lets the lecturer close or reopen enrollment and start the class; before the start the lecturer may "
-          "leave it, afterwards the attempt is rejected (T60) and students can be removed (T61). In the catalog a "
-          "lecturer can take a class that has no lecturer.")
-    gallery("lecturer")
-    bld.h2("A.6 Registrar Workspace")
-    bld.p("The registrar works with all student records (searchable list, creation form) and all classes. A new "
-          "class gets a code, title, credits, semester, a capacity of at most 30 and optionally its lecturer. The "
-          "class page lets the registrar replace or remove the single lecturer, add students by code while seats "
-          "remain, and remove students, at any time and even when enrollment is closed; the registrar can also lock, "
-          "unlock or start any class. The registrar can view grades but has no grade input anywhere.")
-    gallery("registrar")
-    bld.h2("A.7 Administrator Console")
-    bld.p("The administrator's dashboard contains account statistics only, with no academic figures. The Users & "
-          "roles page lists every account with role chips and its status (active, locked or disabled). It "
-          "provides account actions and role assignment, and a Safeguards card states the separation-of-duties "
-          "rules that the server enforces.")
-    gallery("administrator")
-    bld.h2("A.8 Account Self-Service and Password Reset")
-    bld.p("Every role has a My account page. Students and lecturers can rename themselves; staff names are locked, "
-          "and every role can change its password after confirming the current one. A forgotten password starts "
-          "with a public request that returns a reference code once. The administrator's inbox shows the "
-          "requester, whether the e-mail matches the profile and the message, with Approve and Reject plus a "
-          "reply. With the code, the requester reads the reply and reveals a one-time temporary password; signing "
-          "in with it leads straight to a forced password change.")
-    gallery("account")
-    bld.h2("A.9 Rejected Operations")
-    bld.p("Unauthorized requests receive a uniform Access denied page (HTTP 403) that gives no detail about the "
-          "protected resource. The figures below were produced by requests that bypass the user interface: a "
-          "changed id in the URL (IDOR), or a hand-crafted POST with a valid CSRF token. They demonstrate that "
-          "hiding a button is not the control; the server-side check is.")
-    gallery("rejections", width=13)
-    bld.h2("A.10 Input Handling and Session Termination")
-    bld.p("A stored script payload is rendered as text because of auto-escaping, and the CSP would block it "
-          "anyway. After logout, the previous session is revoked on the server, and any request with it receives "
-          "the sign-in-required page (HTTP 401).")
-    gallery("input")
-    bld.h2("A.11 Security Auditor Console")
-    bld.p("The auditor's dashboard monitors audit volume, denied actions and failed logins. The audit log can be "
-          "filtered by event type, result and actor, and the details of each entry are shown as key–value chips. "
-          "The integrity page recomputes the SHA-256 hash chain in the database. The policy page renders the "
-          "permission matrix, role conflicts and role assignments directly from the database, read-only.")
-    gallery("auditor")
-    bld.h2("A.12 Database and Test Evidence")
-    bld.p("The last two figures show the content of the users table, which holds only Argon2id hashes, and the "
-          "automatically generated test report.")
-    gallery("database", width=14)
+    bld.p("This appendix shows the key screens for each evidence item required by the assignment. All "
+          "screenshots were captured automatically from the running application by `tests/capture_screenshots.py` "
+          "(seed data, 1440 × 900 viewport); each caption names the test case it illustrates (Appendix B). The "
+          "complete set of 54 captioned screenshots, covering every role and feature, is in `evidence/screenshots/` "
+          "(`index.json`).")
+    bld.h2("A.1 Created Users and Roles")
+    bld.p("The administrator's Users & roles page lists every account with its role chips and status, the account "
+          "actions and the role-assignment form; the administrator sees no academic data.")
+    gallery(["29"], width=11.0)
+    bld.h2("A.2 Successful Authorized Operations")
+    bld.p("A student reads their own grades, the assigned lecturer saves the four grade components (the total is "
+          "computed by the database) and the registrar creates an enrollment.")
+    gallery(["13", "18", "27"])
+    bld.h2("A.3 Rejected Unauthorized Operations")
+    bld.p("Unauthorized requests receive a uniform Access denied page (HTTP 403) and change no data. They were sent "
+          "around the user interface (a changed id in the URL or a hand-crafted POST with a valid CSRF token), which "
+          "shows that the server-side check, not a hidden button, is the control. Login failures show one generic "
+          "message, an injection payload does not log in, a stored script is shown as text and an old session is "
+          "rejected after logout.")
+    gallery(["38", "40", "42", "44", "45"], width=10.5)
+    gallery(["02", "04"])
+    gallery(["46"], width=11.0)
+    gallery(["47"])
+    bld.h2("A.4 Hashed Password Records")
+    gallery(["53"])
+    bld.h2("A.5 Audit-Log Entries")
+    bld.p("The auditor reads the log (timestamp, actor, event, target, result, details), filters the rejected "
+          "actions and verifies the SHA-256 hash chain.")
+    gallery(["49", "50", "51"], width=11.5)
+    bld.h2("A.6 Security-Test Results")
+    gallery(["54"])
 
     # -------------------------------------------------- appendix B: results
     bld.appendix("B", "COMPLETE SECURITY TEST RESULTS")
@@ -910,11 +852,20 @@ def main():
     template = TEMPLATE
     if "--template" in sys.argv:                 # e.g. --template C:/path/Midterm_Report.docx
         template = pathlib.Path(sys.argv[sys.argv.index("--template") + 1])
-    if not template.exists():
+    if not template.exists() and not BASE_REPORT.exists() and OUT_DOCX.exists():
+        BUILD.mkdir(parents=True, exist_ok=True)
+        BASE_REPORT.write_bytes(OUT_DOCX.read_bytes())
+    if template.exists():
+        doc = Document(str(template))
+        add_caption_styles(doc)
+        front_matter(doc, group)
+    elif BASE_REPORT.exists():
+        print(f"Faculty template not found, reusing the front matter of {BASE_REPORT.relative_to(SRC)}")
+        doc = Document(str(BASE_REPORT))
+        add_caption_styles(doc)
+        reuse_front_matter(doc)
+    else:
         raise SystemExit(f"Faculty template not found: {template} - pass --template <path to Midterm_Report.docx>.")
-    doc = Document(str(template))
-    add_caption_styles(doc)
-    front_matter(doc, group)
     chapters(Builder(doc), results, img, group)
     OUT_DOCX.parent.mkdir(parents=True, exist_ok=True)
     doc.save(str(OUT_DOCX))

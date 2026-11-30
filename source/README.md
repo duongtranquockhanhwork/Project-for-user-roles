@@ -58,7 +58,7 @@ This is the technical documentation of the source code. For running the system a
 │   ├── test_6_features.py         T45–T52 (registration, weighted grades, classes)
 │   ├── test_7_account.py          T53–T58 (password change, rename rules, reset workflow)
 │   ├── test_8_class_status.py     T59–T62 (lock/unlock, start, lecturer leave, student removal)
-│   ├── capture_screenshots.py  53 evidence screenshots + index.json (section, caption, test id)
+│   ├── capture_screenshots.py  54 evidence screenshots + index.json (section, caption, test id)
 │   └── requirements.txt
 ├── evidence/                   generated: test-results.html/.md, http/Txx.txt, screenshots/ (+ index.json)
 ├── contribution/               member-a/b/c.md and .pdf (individual statements)
@@ -66,7 +66,7 @@ This is the technical documentation of the source code. For running the system a
 └── docs/
     ├── dfd.svg                 system and data-flow diagram
     ├── group.json              group information used in the report
-    ├── build_report.py         builds report/report.pdf (+ report.docx) from the faculty template in report/template/
+    ├── build_report.py         builds report/report.pdf (+ report.docx) from the faculty template in report/template/ (or, if absent, from the front matter of the previous report.docx)
     ├── build_contributions.py  converts contribution/*.md to PDF
     └── demo-script.md          pointer to the demo-video script (report/Kich_ban_demo.docx)
 ```

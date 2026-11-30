@@ -21,7 +21,7 @@
 - **Audit logging:** an append-only `audit_logs` table with a SHA-256 hash chain, `audit_verify_chain()`, and the
   sanitised logging helper `source/app/audit.py`.
 - **Deployment:** Docker Compose set-up, `.env.example`, and database and application ports bound to localhost.
-- **Testing:** the automated suite of 58 tests (20 mandatory and 38 original) with per-test evidence traces, and the
+- **Testing:** the automated suite of 62 tests (20 mandatory and 42 original) with per-test evidence traces, and the
   screenshot capture `tests/capture_screenshots.py`.
 - **Report:** wrote Chapters 6 and 7 and Appendices A-C, and built the evidence index.
 - **Demo video:** segment 3 (SQL injection and input validation, audit-log inspection, test results).
