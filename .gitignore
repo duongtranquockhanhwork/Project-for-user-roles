@@ -24,3 +24,6 @@ docs/build/
 
 # Submission archives
 dist/
+
+# Design/animation skill guides used while building the UI (third-party, not part of the project)
+skill/

@@ -415,8 +415,9 @@ def chapters(bld, results, img, group):
           "(one lecturer, at most 30 students) and arranges their lecturer and students, and lecturers enter "
           "**four grade components** (10/20/20/50 %). Every user can change their password, and a **forgot-password** "
           "request is answered by an administrator.")
-    bld.p("Each role has its own sidebar and dashboard. Hiding links is only a convenience; every decision is "
-          "taken on the server (key screens in Appendix A).")
+    bld.p("Each role has its own sidebar and a dashboard built only from data the role may already see (e.g. a "
+          "student's own transcript, an auditor's latest hash-chained entries). Hiding links is only a convenience; "
+          "every decision is taken on the server (key screens in Appendix A).")
 
     # ------------------------------------------------------------------ 3
     bld.h1("THREAT MODEL AND SECURITY REQUIREMENTS")
@@ -565,8 +566,8 @@ def chapters(bld, results, img, group):
     bld.h2("5.4 Input Validation and Output Encoding")
     bld.p("`validators.py` applies allow-list rules (formats, lengths, no control characters, scores 0–10 with two "
           "decimals); bodies over 64 KB are rejected. Templates are auto-escaped and use only inline SVG, one "
-          "stylesheet and one script (`static/app.js`, usability only), so the CSP `script-src 'self'; style-src "
-          "'self'` holds. Toast messages come from a fixed server-side list (`?notice=grade_saved`), so no request "
+          "stylesheet and local scripts without security logic (usability, theme and GSAP animations), so the CSP "
+          "`script-src 'self'; style-src 'self'` holds. Toast messages come from a fixed server-side list (`?notice=grade_saved`), so no request "
           "text is reflected.")
     bld.h2("5.5 Security Audit Logging")
     bld.p("`audit.py` records the eight required event types plus registration, lockout, CSRF, class and record "
@@ -800,6 +801,8 @@ def chapters(bld, results, img, group):
         "W3C, \"Content Security Policy Level 3,\" W3C Working Draft, 2024.",
         "W3C, \"Media Queries Level 5: prefers-reduced-motion,\" W3C Working Draft, 2023.",
         "Pallets Projects, \"Flask 3.1 Documentation – Security Considerations,\" 2024.",
+        "GreenSock, \"GSAP 3 Documentation,\" 2025. [Online]. Available: https://gsap.com/docs/v3/",
+        "D. Sokolovsky, \"unslop: turning AI-looking UI into a designed interface,\" CC BY 4.0, 2026.",
     ]
     for i, ref in enumerate(refs, 1):
         bld.p(f"[{i}] {ref}", indent=False, align="left", after=120)

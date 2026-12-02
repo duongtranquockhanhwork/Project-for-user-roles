@@ -75,7 +75,9 @@ docker compose up -d --build
 ```
 
 **Step 4.** Open **http://localhost:8000** in a browser. The sun/moon button (top right, and at the bottom of the sign-in page) switches
-between the light and dark theme; by default the theme follows the operating system.
+between the light and dark theme; by default the theme follows the operating system. Pages open with short
+GSAP animations (figures count up, bars grow); they are switched off when the operating system asks for reduced
+motion.
 
 > **If the login page says the database is not ready or every login fails** (the log of `db` shows
 > `relation "users" does not exist`), the database volume was created by an earlier, failed start. Remove it
@@ -151,7 +153,7 @@ see the recorded event.
 |---|---|---|---|
 | 1 | `student01` with a wrong password | Submit the login form | "Invalid username or password." (same message as for an unknown user) |
 | 2 | `disabled01` | Log in with the correct password | Rejected with the same generic message |
-| 3 | `student01` | **My profile → Grades** (`/students/1/grades`) | Own grades are shown |
+| 3 | `student01` | **My grades** in the sidebar (`/students/1/grades`); the dashboard shows the same transcript | Own grades are shown |
 | 4 | `student01` | Change the URL to `/students/2/grades` | **403** – another student's record (IDOR blocked, logged as RECORD_ACCESS_DENIED) |
 | 5 | `lecturer01` | **My courses → IS101**, enter the four components of a student and click Save | "Grade saved"; total = 10/20/20/50 % weighted; logged as GRADE_UPDATE |
 | 6 | `lecturer01` | Open `/courses/3/roster` (NW301, not assigned) | **403** |
@@ -233,6 +235,13 @@ Fill in `class_id` and `group_id` in `docs/group.json`, then run:
 python tools/package_submission.py --student-id 523H0040
 ```
 
-The script checks that every required item exists and creates `dist/ClassID_GroupID_StudentID.zip` with the
+To get the folder instead of the archive (for checking it before zipping it yourself), add `--folder`:
+
+```bash
+python tools/package_submission.py --student-id 523H0040 --folder
+```
+
+The script checks that every required item exists and creates `dist/ClassID_GroupID_StudentID.zip` (or the folder
+`dist/ClassID_GroupID_StudentID/`) with the
 layout of Section 1 (`report/report.pdf` becomes `report.pdf`). It never includes `.env`, the `.git` folder,
 caches or the report working files.

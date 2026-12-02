@@ -8,7 +8,7 @@ This is the technical documentation of the source code. For running the system a
 | Layer | Technology |
 |---|---|
 | Web application | Python 3.11, Flask 3.1, Jinja2 templates, served by gunicorn 23 |
-| User interface | Custom CSS design system (`static/style.css`), inline SVG icons, small progressive-enhancement script (`static/app.js`) |
+| User interface | Custom CSS design system (`static/style.css`), inline SVG icons, progressive-enhancement scripts (`static/app.js`, `static/theme.js`), GSAP 3 animations (`static/motion.js`, library vendored in `static/vendor/gsap.min.js`) |
 | Password hashing | Argon2id via `argon2-cffi` (memory 64 MiB, 3 iterations, 4 lanes) |
 | Database | PostgreSQL 16 (psycopg2, parameterized queries only) |
 | Runtime | Docker Compose: container `db` (postgres:16-alpine) and container `app` (python:3.11-slim, non-root user) |
@@ -43,7 +43,7 @@ This is the technical documentation of the source code. For running the system a
 │       │   ├── admin.py        users and role assignment (administrator)
 │       │   └── audit_views.py  audit log, integrity check, access-control configuration (auditor)
 │       ├── templates/          Jinja2 templates + _macros.html (auto-escaped, no inline script or style)
-│       └── static/             style.css, theme.js, app.js, favicon.svg
+│       └── static/             style.css, theme.js, app.js, motion.js, favicon.svg, vendor/gsap.min.js
 ├── database/
 │   ├── init/00-create-roles.sql creates the application role uni_app from APP_DB_PASSWORD
 │   ├── schema.sql              tables, constraints, triggers, grants
@@ -94,23 +94,30 @@ Every request goes through these steps:
 * **Visual style:** a calm, light "registrar's ledger" look: neutral grey surfaces, hairline borders and one
   ink-blue accent for primary actions, the current page and key figures. Record codes (S2026001, IS101) are shown
   as small monospaced stamps; grade components and totals use tabular monospaced figures. Status is a coloured dot
-  with a label. There are no gradients, glows or looping animations.
+  with a label. There are no gradients, glows or looping animations. The visual pass follows the "unslop" method
+  by Damir Sokolovsky (CC BY 4.0), credited in `style.css`.
 * **Light and dark theme:** a sun/moon button in the top bar and on the sign-in pages. The theme follows the
   operating system until the user chooses one; the choice is stored in `localStorage` only. `static/theme.js` is
   loaded in `<head>` (from `'self'`, so the CSP is unchanged) to apply it before the first paint.
 * **Signed-out pages:** sign in, registration and password reset share one centred layout (`ui.auth_page` in
-  `_macros.html`), following the sign-in pattern of large services: mark, short title, form card, the
-  alternative action in its own box and a quiet footer.
+  `_macros.html`): mark, short title, form card, the alternative action in its own box and a quiet footer.
 * **Layout:** a role-aware sidebar (only sections the user's permissions allow), a top bar with breadcrumb, user
-  and logout, page headers, summary figures and cards. Each role has its own dashboard with figures computed
-  only from data that the role may already see (`routes/auth.py::dashboard`).
+  and logout, page headers, summary figures and cards. Each role has its own dashboard: a strip of figures and one
+  main panel (student: own transcript with the four components; lecturer: own classes with seats and totals
+  recorded; registrar: all classes; auditor: the latest audit entries with their hash chain; administrator: role
+  assignments), plus a narrow list of quick actions. Every figure is computed only from data that the role may
+  already see on its other pages, with the same scope (`routes/auth.py::dashboard`).
 * **Feedback:** after an action the handler redirects with `?notice=<code>`. The text comes from the fixed
   dictionary `NOTICES` in `app/__init__.py`, so no request data is reflected, and it is shown as an auto-hiding
   toast.
 * **Usability (`static/app.js`):** loading state on buttons, confirmation dialogs (`data-confirm`) before Drop and
-  Disable, a password reveal button, auto-hiding toasts and a mobile slide-in menu. Motion is limited to one short
-  fade when a page opens and quick colour changes on hover, and is disabled under `prefers-reduced-motion`. The
-  script contains no security logic.
+  Disable, a password reveal button, auto-hiding toasts and a mobile slide-in menu. The script contains no
+  security logic.
+* **Motion (`static/motion.js`, GSAP 3.13):** one entrance per page (sections rise 10 px with a short stagger),
+  figures count up to the value rendered by the server and seat and grade bars grow to their length. Nothing loops; hover is a colour step and press a 2 % scale-down. `theme.js` marks the page for animation
+  before the first paint only when the user does not prefer reduced motion (and unmarks it after 2.5 s if the
+  script never runs), so content never stays hidden. GSAP is served from `'self'`; it changes styles through
+  the CSSOM, which the CSP allows.
 * **CSP compatibility:** there are no inline scripts and no `style=""` attributes; icons are inline SVG, so the policy
   `script-src 'self'; style-src 'self'` stays strict.
 

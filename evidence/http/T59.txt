@@ -1,4 +1,4 @@
-Evidence for T59 - generated 2026-11-30 22:45:31
+Evidence for T59 - generated 2026-12-02 11:50:45
 Target: http://localhost:8000
 
 ### Join a closed class
@@ -6,7 +6,7 @@ Target: http://localhost:8000
 > body: csrf_token=[REDACTED]
 < HTTP 403
 < Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
-< page text: Error 403 · University Records System UniRecords University Records System Overview Dashboard My account My studies My profile My enrollments My grades Classes Class catalog Faculty of Information Technology UniRecords Error 403 LS Lock Student lk2574e1 · Student Error 403 Access denied You are not authorized to perform this action. Back to dashboard UniRecords · University Records System · Faculty of Information Technology, Ton Duc Thang University · 2026
+< page text: Error 403 · University Records System UniRecords University Records System Overview Dashboard My account My studies My profile My enrollments My grades Classes Class catalog Faculty of Information Technology UniRecords Error 403 LS Lock Student lk66a731 · Student Error 403 Access denied You are not authorized to perform this action. Back to dashboard UniRecords · University Records System · Faculty of Information Technology, Ton Duc Thang University · 2026
 
 ### Another lecturer opens enrollment
 > POST /courses/11/status

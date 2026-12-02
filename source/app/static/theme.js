@@ -11,6 +11,12 @@
   function saved() { try { return localStorage.getItem("theme"); } catch (e) { return null; } }
   function apply(theme) { root.setAttribute("data-theme", theme); }
   apply(saved() || (media.matches ? "dark" : "light"));
+  // Entrance animations (motion.js, GSAP): elements start hidden only when motion
+  // is allowed; the timer reveals them if the script never runs.
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    root.classList.add("js-motion");
+    setTimeout(function () { root.classList.remove("js-motion"); }, 2500);
+  }
   // Follow the system setting while the user has not chosen a theme.
   media.addEventListener("change", function (e) { if (!saved()) apply(e.matches ? "dark" : "light"); });
   window.UniTheme = {

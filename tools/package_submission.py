@@ -19,12 +19,14 @@ script, contribution .md sources), secrets (.env), the git repository and
 caches are not included.
 
 Usage (from the project folder):
-    python tools/package_submission.py --student-id 523H0040
+    python tools/package_submission.py --student-id 523H0040            # dist/<name>.zip
+    python tools/package_submission.py --student-id 523H0040 --folder   # dist/<name>/ (zip it yourself)
 Class and group ids are read from docs/group.json (or --class-id / --group-id).
 """
 import argparse
 import json
 import pathlib
+import shutil
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -62,6 +64,7 @@ def main():
     ap.add_argument("--class-id", default=group.get("class_id"))
     ap.add_argument("--group-id", default=group.get("group_id"))
     ap.add_argument("--student-id", required=True, help="student id of the submitting member")
+    ap.add_argument("--folder", action="store_true", help="create the folder dist/<name>/ instead of a .zip")
     args = ap.parse_args()
     for value, label in ((args.class_id, "class id"), (args.group_id, "group id")):
         if not value or value.startswith("<"):
@@ -80,6 +83,17 @@ def main():
         entries += list(dir_files(d))
 
     name = f"{args.class_id}_{args.group_id}_{args.student_id}"
+    if args.folder:
+        out = ROOT / "dist" / name
+        # always a fresh copy of the current files; the folder itself is kept (it may be open in Explorer)
+        for child in (out.iterdir() if out.exists() else []):
+            shutil.rmtree(child) if child.is_dir() else child.unlink()
+        for arc, path in entries:
+            target = out / arc
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, target)
+        print(f"{len(entries)} files -> {out.relative_to(ROOT)}/")
+        return
     out = ROOT / "dist" / f"{name}.zip"
     out.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zf:

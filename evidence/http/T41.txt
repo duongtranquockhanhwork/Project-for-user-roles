@@ -1,15 +1,15 @@
-Evidence for T41 - generated 2026-11-30 22:41:54
+Evidence for T41 - generated 2026-12-02 11:47:08
 Target: http://localhost:8000
 
 ### One example per required event type
-#91 2026-11-30 15:41:54 lecturer01 GRADE_CREATE enrollment:11/grade SUCCESS {'total': '6.78', 'course': 'DB201', 'midterm': '7', 'process1': '7', 'process2': '6.5', 'final_exam': '6.75', 'student_code': 'S2026006'}
-#83 2026-11-30 15:41:45 registrar01 GRADE_MODIFY_DENIED /grades DENIED {'method': 'POST', 'required_permission': 'grade.write'}
-#33 2026-11-30 15:40:39 lecturer01 GRADE_UPDATE enrollment:1/grade SUCCESS {'total': '6.46', 'course': 'IS101', 'midterm': '2.58', 'process1': '8.51', 'process2': '8.94', 'final_exam': '6.61', 'old_midterm': '8.00', 'old_process1': '9.00', 'old_process2': '8.50', 'student_code': 'S2026001', 'old_final_exam': '8.50'}
-#73 2026-11-30 15:41:16 (anonymous) LOGIN_FAILURE user:(invalid format) FAILURE {'reason': 'invalid_input_format'}
-#90 2026-11-30 15:41:54 lecturer01 LOGIN_SUCCESS user:lecturer01 SUCCESS {}
-#92 2026-11-30 15:41:54 lecturer01 LOGOUT user:lecturer01 SUCCESS {}
-#64 2026-11-30 15:41:07 student01 RECORD_ACCESS_DENIED student:2/contact DENIED {'method': 'POST', 'permission': 'profile.update_contact'}
-#88 2026-11-30 15:41:51 admin01 ROLE_ASSIGN user:rm3c3eb1 SUCCESS {'role': 'STUDENT'}
-#89 2026-11-30 15:41:51 admin01 ROLE_REMOVE user:rm3c3eb1 SUCCESS {'role': 'STUDENT'}
-#87 2026-11-30 15:41:51 admin01 USER_CREATE user:rm3c3eb1 SUCCESS {'user_id': 15}
-#23 2026-11-30 15:40:26 admin01 USER_DISABLE user:dis2c836e SUCCESS {'user_id': 13}
+#91 2026-12-02 04:47:08 lecturer01 GRADE_CREATE enrollment:11/grade SUCCESS {'total': '6.78', 'course': 'DB201', 'midterm': '7', 'process1': '7', 'process2': '6.5', 'final_exam': '6.75', 'student_code': 'S2026006'}
+#83 2026-12-02 04:47:00 registrar01 GRADE_MODIFY_DENIED /grades DENIED {'method': 'POST', 'required_permission': 'grade.write'}
+#33 2026-12-02 04:45:54 lecturer01 GRADE_UPDATE enrollment:1/grade SUCCESS {'total': '4.90', 'course': 'IS101', 'midterm': '7.13', 'process1': '4.41', 'process2': '1.97', 'final_exam': '5.27', 'old_midterm': '8.00', 'old_process1': '9.00', 'old_process2': '8.50', 'student_code': 'S2026001', 'old_final_exam': '8.50'}
+#73 2026-12-02 04:46:30 (anonymous) LOGIN_FAILURE user:(invalid format) FAILURE {'reason': 'invalid_input_format'}
+#90 2026-12-02 04:47:08 lecturer01 LOGIN_SUCCESS user:lecturer01 SUCCESS {}
+#92 2026-12-02 04:47:08 lecturer01 LOGOUT user:lecturer01 SUCCESS {}
+#64 2026-12-02 04:46:22 student01 RECORD_ACCESS_DENIED student:2/contact DENIED {'method': 'POST', 'permission': 'profile.update_contact'}
+#88 2026-12-02 04:47:06 admin01 ROLE_ASSIGN user:rm60461f SUCCESS {'role': 'STUDENT'}
+#89 2026-12-02 04:47:06 admin01 ROLE_REMOVE user:rm60461f SUCCESS {'role': 'STUDENT'}
+#87 2026-12-02 04:47:06 admin01 USER_CREATE user:rm60461f SUCCESS {'user_id': 15}
+#23 2026-12-02 04:45:41 admin01 USER_DISABLE user:dis6befb3 SUCCESS {'user_id': 13}

@@ -1,9 +1,9 @@
-Evidence for T45 - generated 2026-11-30 22:42:00
+Evidence for T45 - generated 2026-12-02 11:47:15
 Target: http://localhost:8000
 
 ### Registration with forged role fields
 > POST /register
-> body: full_name=Registered+Student&username=reg93ccb5&email=reg93ccb5%40student.example.edu&password=[REDACTED]&confirm_password=[REDACTED]&role=ADMIN&is_admin=1&roles=ADMIN%2CAUDITOR
+> body: full_name=Registered+Student&username=reg611f7b&email=reg611f7b%40student.example.edu&password=[REDACTED]&confirm_password=[REDACTED]&role=ADMIN&is_admin=1&roles=ADMIN%2CAUDITOR
 < HTTP 302
 < Location: /login?notice=account_created
 < Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'

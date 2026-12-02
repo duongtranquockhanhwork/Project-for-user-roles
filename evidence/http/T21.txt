@@ -1,4 +1,4 @@
-Evidence for T21 - generated 2026-11-30 22:40:09
+Evidence for T21 - generated 2026-12-02 11:45:24
 Target: http://localhost:8000
 
 ### Unknown username
@@ -6,11 +6,11 @@ Target: http://localhost:8000
 > body: username=nosuchuser&password=[REDACTED]
 < HTTP 401
 < Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
-< page text: Sign in · University Records System Sign in to UniRecords Invalid username or password. Username Password Forgot password? Sign in New student? Create an account UniRecords · Faculty of Information Technology, Ton Duc Thang University
+< page text: Sign in · University Records System UniRecords Sign in Student records and grades of the Faculty of Information Technology Invalid username or password. Username Password Forgot password? Sign in New student? Create an account Faculty of Information Technology, Ton Duc Thang University Every grade, and every attempt to change one, is on the record Each role sees only what it is allowed to see. Changes and refused requests are written to an append-only log in which every entry carries the hash of the one before it. IS101 Introduction to Information Security Example NA Nguyen Van An S2026001 Pro
 
 ### Existing username, wrong password
 > POST /login
 > body: username=student01&password=[REDACTED]
 < HTTP 401
 < Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
-< page text: Sign in · University Records System Sign in to UniRecords Invalid username or password. Username Password Forgot password? Sign in New student? Create an account UniRecords · Faculty of Information Technology, Ton Duc Thang University
+< page text: Sign in · University Records System UniRecords Sign in Student records and grades of the Faculty of Information Technology Invalid username or password. Username Password Forgot password? Sign in New student? Create an account Faculty of Information Technology, Ton Duc Thang University Every grade, and every attempt to change one, is on the record Each role sees only what it is allowed to see. Changes and refused requests are written to an append-only log in which every entry carries the hash of the one before it. IS101 Introduction to Information Security Example NA Nguyen Van An S2026001 Pro

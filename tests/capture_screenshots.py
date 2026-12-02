@@ -124,7 +124,7 @@ def main():
         A = "authentication"
         page = s.new_page()
         page.goto(BASE_URL + "/login")
-        s.shot(page, "login-page", A, "Sign-in page with the product overview and the login form")
+        s.shot(page, "login-page", A, "Sign-in page: username and password form")
         login_attempt(page, "student01", "WrongPassword!1")
         s.shot(page, "login-failure-generic-message", A, "Wrong password: one generic error message (HTTP 401)", "T02", element=".auth-card")
         login_attempt(page, "disabled01", demo_password("disabled01"))

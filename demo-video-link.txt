@@ -1,2 +1,2 @@
-Demo video (max. 8 minutes): <paste the video link here, e.g. a YouTube unlisted or Google Drive link with view access>
-Script (Vietnamese, 3 members): report/Kich_ban_demo.docx
+Demo video (max. 8 minutes): https://drive.google.com/drive/folders/1MNafB0e4H-xuavf0XyVO7e3yzKRvmKtp?usp=drive_link
+Script (Vietnamese, 3 members): report/Kich_ban_demo.docx in the Git repository

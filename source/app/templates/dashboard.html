@@ -3,95 +3,175 @@
 {% block title %}Dashboard{% endblock %}
 {% block crumb %}Dashboard{% endblock %}
 {% block content %}
-<section class="hero">
-  <div class="eyebrow">{{ ui.icon('home') }} Dashboard</div>
+<section class="hero" data-enter>
   <h1>{{ current_user.full_name }}</h1>
   <p>Signed in as <b id="who">{{ current_user.username }}</b>.{% if current_user.has('user.read') or current_user.has('audit.read') %} Your access is limited to what your roles allow; everything else is denied by default.{% else %} An overview of your work this semester.{% endif %}</p>
   <div class="role-list">{% for r in current_user.roles|sort %}<span class="chip">{{ r|title }}</span>{% endfor %}</div>
 </section>
 
+<div class="board">
+<div class="board-main">
+
 {% if stats.student %}
-<div class="section-title">{{ ui.icon('graduation') }} My studies</div>
-<div class="grid grid-4 stagger">
-  {{ ui.stat('book', stats.student.courses, 'Active courses') }}
-  {{ ui.stat('layers', stats.student.credits, 'Credits enrolled', 'violet') }}
-  {{ ui.stat('check-circle', stats.student.graded, 'Grades published', 'ok') }}
-  {{ ui.stat('trending', stats.student.average|float if stats.student.average is not none else '—', 'Overall average', 'warn', 2) }}
-</div>
-{% endif %}
-{% if stats.lecturer %}
-<div class="section-title">{{ ui.icon('layers') }} Teaching</div>
-<div class="grid grid-3 stagger">
-  {{ ui.stat('layers', stats.lecturer.courses, 'Assigned courses') }}
-  {{ ui.stat('users', stats.lecturer.students, 'Enrolled students', 'violet') }}
-  {{ ui.stat('clock', stats.lecturer.pending, 'Totals not complete', 'warn') }}
-</div>
-{% endif %}
-{% if stats.registrar %}
-<div class="section-title">{{ ui.icon('clipboard') }} Registry</div>
-<div class="grid grid-3 stagger">
-  {{ ui.stat('users', stats.registrar.students, 'Student records') }}
-  {{ ui.stat('clipboard', stats.registrar.enrollments, 'Active enrollments', 'ok') }}
-  {{ ui.stat('layers', stats.registrar.courses, 'Courses', 'violet') }}
-</div>
-{% endif %}
-{% if stats.auditor %}
-<div class="section-title">{{ ui.icon('activity') }} Security monitoring</div>
-<div class="grid grid-3 stagger">
-  {{ ui.stat('activity', stats.auditor.entries, 'Audit entries') }}
-  {{ ui.stat('shield-alert', stats.auditor.denied, 'Denied actions (24 h)', 'bad') }}
-  {{ ui.stat('lock', stats.auditor.failed_logins, 'Failed logins (24 h)', 'warn') }}
-</div>
-{% endif %}
-{% if stats.admin %}
-<div class="section-title">{{ ui.icon('key') }} Accounts</div>
-<div class="grid grid-4 stagger">
-  {{ ui.stat('users', stats.admin.users, 'User accounts') }}
-  {{ ui.stat('check-circle', stats.admin.active, 'Active', 'ok') }}
-  {{ ui.stat('user-x', stats.admin.disabled, 'Disabled', 'bad') }}
-  {{ ui.stat('lock', stats.admin.locked, 'Locked', 'warn') }}
-</div>
+<section class="block" data-enter>
+  <div class="section-title">{{ ui.icon('graduation') }} My studies</div>
+  <div class="card stat-strip">
+    {{ ui.stat('book', stats.student.courses, 'Active courses') }}
+    {{ ui.stat('layers', stats.student.credits, 'Credits enrolled') }}
+    {{ ui.stat('check-circle', stats.student.graded, 'Grades published') }}
+    {{ ui.stat('trending', stats.student.average|float if stats.student.average is not none else '—', 'Overall average', '', 2) }}
+  </div>
+  <div class="card ledger-card">
+    <div class="card-head"><div><h2>Transcript</h2><p>Course total = 10 % process 1 + 20 % process 2 + 20 % midterm + 50 % final</p></div>
+      {% if current_user.has('grade.read') %}<a class="btn btn-ghost btn-sm" href="{{ url_for('students.student_grades', student_id=current_user.student_id) }}">All grades</a>{% endif %}</div>
+    {% if stats.student.ledger %}
+    <div class="table-wrap"><table class="grade-table ledger">
+      <thead><tr><th>Course</th><th class="num">P1</th><th class="num">P2</th><th class="num">Mid</th><th class="num">Final</th><th class="num">Total</th><th class="bar-col"><span class="sr-only">Total out of 10</span></th></tr></thead>
+      <tbody>
+      {% for c in stats.student.ledger %}
+        <tr data-row><td><span class="stamp">{{ c.code }}</span> {{ c.title }}</td>
+          {% for v in [c.process1, c.process2, c.midterm, c.final_exam] %}<td class="num">{{ '%.2f'|format(v) if v is not none else '—' }}</td>{% endfor %}
+          <td class="num">{{ ui.score(c.score) }}</td>
+          <td class="bar-col"><span class="meter"><span class="fill w{{ c.score|bucket(10) }} {{ c.score|score_class }}"></span></span></td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}{{ ui.empty('book', 'No active courses', 'Join a class from the catalog.') }}{% endif %}
+  </div>
+</section>
 {% endif %}
 
-<div class="section-title">Quick actions</div>
-<div class="grid grid-3 stagger">
-  {% if current_user.student_id and current_user.has('grade.read') %}
-  <a class="card tile" href="{{ url_for('students.student_grades', student_id=current_user.student_id) }}"><span class="stat-icon">{{ ui.icon('graduation') }}</span><div><b>View my grades</b><span>Scores of all your courses</span></div>{{ ui.icon('arrow-right', 'go') }}</a>
-  <a class="card tile" href="{{ url_for('students.view_student', student_id=current_user.student_id) }}"><span class="stat-icon violet">{{ ui.icon('user') }}</span><div><b>My profile</b><span>Check and update contact details</span></div>{{ ui.icon('arrow-right', 'go') }}</a>
-  {% endif %}
-  {% if current_user.has('class.join') or current_user.has('class.teach') %}
-  <a class="card tile" href="{{ url_for('courses.catalog') }}"><span class="stat-icon ok">{{ ui.icon('compass') }}</span><div><b>Class catalog</b><span>{{ 'Join a class' if current_user.has('class.join') else 'Find a class to teach' }}</span></div>{{ ui.icon('arrow-right', 'go') }}</a>
-  {% endif %}
-  {% if current_user.has('course.manage') %}
-  <a class="card tile" href="{{ url_for('courses.new_course') }}"><span class="stat-icon">{{ ui.icon('plus') }}</span><div><b>Create a class</b><span>Max. 1 lecturer and 30 students</span></div>{{ ui.icon('arrow-right', 'go') }}</a>
-  {% endif %}
-  {% if current_user.has('course.read') %}
-  <a class="card tile" href="{{ url_for('courses.list_courses') }}"><span class="stat-icon">{{ ui.icon('layers') }}</span><div><b>{{ 'Browse courses' if 'ALL' in current_user.scopes('course.read') else 'Grade my courses' }}</b><span>Open course rosters</span></div>{{ ui.icon('arrow-right', 'go') }}</a>
-  {% endif %}
-  {% if current_user.has('student.search') %}
-  <a class="card tile" href="{{ url_for('students.list_students') }}"><span class="stat-icon ok">{{ ui.icon('users') }}</span><div><b>Student records</b><span>Search, create and update</span></div>{{ ui.icon('arrow-right', 'go') }}</a>
-  {% endif %}
-  {% if current_user.has('enrollment.manage') %}
-  <a class="card tile" href="{{ url_for('enrollments.list_enrollments') }}"><span class="stat-icon violet">{{ ui.icon('clipboard') }}</span><div><b>Manage enrollments</b><span>Enroll or drop students</span></div>{{ ui.icon('arrow-right', 'go') }}</a>
-  {% endif %}
-  {% if current_user.has('user.read') %}
-  <a class="card tile" href="{{ url_for('admin.list_users') }}"><span class="stat-icon bad">{{ ui.icon('key') }}</span><div><b>Users &amp; roles</b><span>Accounts and role assignments</span></div>{{ ui.icon('arrow-right', 'go') }}</a>
-  {% endif %}
-  {% if current_user.has('audit.read') %}
-  <a class="card tile" href="{{ url_for('audit_views.logs') }}"><span class="stat-icon warn">{{ ui.icon('activity') }}</span><div><b>Audit log</b><span>Review security events</span></div>{{ ui.icon('arrow-right', 'go') }}</a>
-  <a class="card tile" href="{{ url_for('audit_views.verify') }}"><span class="stat-icon ok">{{ ui.icon('link') }}</span><div><b>Verify integrity</b><span>Recompute the hash chain</span></div>{{ ui.icon('arrow-right', 'go') }}</a>
-  {% endif %}
-  {% if current_user.has('policy.read') %}
-  <a class="card tile" href="{{ url_for('audit_views.policy') }}"><span class="stat-icon">{{ ui.icon('shield') }}</span><div><b>Access policy</b><span>Roles, permissions, conflicts</span></div>{{ ui.icon('arrow-right', 'go') }}</a>
-  {% endif %}
-</div>
+{% if stats.lecturer %}
+<section class="block" data-enter>
+  <div class="section-title">{{ ui.icon('layers') }} Teaching</div>
+  <div class="card stat-strip">
+    {{ ui.stat('layers', stats.lecturer.courses, 'Assigned courses') }}
+    {{ ui.stat('users', stats.lecturer.students, 'Enrolled students') }}
+    {{ ui.stat('clock', stats.lecturer.pending, 'Totals not complete') }}
+  </div>
+  {{ class_table(stats.lecturer.classes, 'My classes', 'Seats taken and course totals recorded') }}
+</section>
+{% endif %}
+
+{% if stats.registrar %}
+<section class="block" data-enter>
+  <div class="section-title">{{ ui.icon('clipboard') }} Registry</div>
+  <div class="card stat-strip">
+    {{ ui.stat('users', stats.registrar.students, 'Student records') }}
+    {{ ui.stat('clipboard', stats.registrar.enrollments, 'Active enrollments') }}
+    {{ ui.stat('layers', stats.registrar.courses, 'Courses') }}
+  </div>
+  {% if stats.registrar.classes is defined %}{{ class_table(stats.registrar.classes, 'Classes', 'Seat usage of every class (at most 30 students)') }}{% endif %}
+</section>
+{% endif %}
+
+{% if stats.auditor %}
+<section class="block" data-enter>
+  <div class="section-title">{{ ui.icon('activity') }} Security monitoring</div>
+  <div class="card stat-strip">
+    {{ ui.stat('activity', stats.auditor.entries, 'Audit entries') }}
+    {{ ui.stat('shield-alert', stats.auditor.denied, 'Denied actions, last 24 h') }}
+    {{ ui.stat('lock', stats.auditor.failed_logins, 'Failed logins, last 24 h') }}
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>Latest entries</h2><p>Each entry stores the hash of the one before it</p></div>
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('audit_views.logs') }}">Open audit log</a></div>
+    <ol class="chain">
+      {% for r in stats.auditor.recent %}
+      <li class="chain-row" data-row>
+        <span class="chain-node {{ r.result|lower }}"></span>
+        <span class="mono muted">#{{ r.id }}</span>
+        <span class="chain-event"><code>{{ r.event_type }}</code><span class="muted">{{ r.actor_username or '(anonymous)' }} · {{ r.ts.strftime('%H:%M:%S') }}</span></span>
+        {% if r.result == 'SUCCESS' %}<span class="badge ok">Success</span>{% elif r.result == 'DENIED' %}<span class="badge bad">Denied</span>{% else %}<span class="badge warn">Failure</span>{% endif %}
+        <span class="hash" title="{{ r.entry_hash }}">{{ r.entry_hash[:10] }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+{% endif %}
+
+{% if stats.admin %}
+<section class="block" data-enter>
+  <div class="section-title">{{ ui.icon('key') }} Accounts</div>
+  <div class="card stat-strip">
+    {{ ui.stat('users', stats.admin.users, 'User accounts') }}
+    {{ ui.stat('check-circle', stats.admin.active, 'Active') }}
+    {{ ui.stat('user-x', stats.admin.disabled, 'Disabled') }}
+    {{ ui.stat('lock', stats.admin.locked, 'Locked') }}
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>Role assignments</h2><p>Accounts holding each role; a user may hold several</p></div>
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.list_users') }}">Users &amp; roles</a></div>
+    {% set top = stats.admin.roles|map(attribute='members')|max %}
+    <ul class="bars">
+      {% for r in stats.admin.roles %}
+      <li data-row><span>{{ r.name|title }}</span><span class="meter"><span class="fill w{{ r.members|bucket(top) }}"></span></span><span class="mono">{{ r.members }}</span></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
 
 {% if current_user.has('user.read') or current_user.has('audit.read') %}
-<div class="section-title">{{ ui.icon('shield') }} Effective permissions</div>
-<div class="card"><div class="card-body">
-  {% if current_user.perms %}
-  {% for code, scopes in current_user.perms|dictsort %}<span class="kv-chip"><code>{{ code }}</code> {% for s in scopes|sort %}<span class="scope {{ s }}">{{ s }}</span> {% endfor %}</span> {% endfor %}
-  {% else %}{{ ui.empty('ban', 'No permissions', 'No role grants you any permission (default deny).') }}{% endif %}
-</div></div>
+<section class="block" data-enter>
+  <div class="section-title">{{ ui.icon('shield') }} Effective permissions</div>
+  <div class="card"><div class="card-body">
+    {% if current_user.perms %}
+    {% for code, scopes in current_user.perms|dictsort %}<span class="kv-chip"><code>{{ code }}</code> {% for s in scopes|sort %}<span class="scope {{ s }}">{{ s }}</span> {% endfor %}</span> {% endfor %}
+    {% else %}{{ ui.empty('ban', 'No permissions', 'No role grants you any permission (default deny).') }}{% endif %}
+  </div></div>
+</section>
 {% endif %}
+</div>
+
+<aside class="board-side" data-enter>
+  <div class="section-title">Quick actions</div>
+  <nav class="card actions-list" aria-label="Quick actions">
+  {% if current_user.student_id and current_user.has('grade.read') %}
+  {{ action('students.student_grades', 'graduation', 'My grades', 'Components and totals', student_id=current_user.student_id) }}
+  {{ action('students.view_student', 'user', 'My profile', 'Contact details', student_id=current_user.student_id) }}
+  {% endif %}
+  {% if current_user.has('class.join') or current_user.has('class.teach') %}
+  {{ action('courses.catalog', 'compass', 'Class catalog', 'Join a class' if current_user.has('class.join') else 'Find a class to teach') }}
+  {% endif %}
+  {% if current_user.has('course.manage') %}{{ action('courses.new_course', 'plus', 'Create a class', 'One lecturer, up to 30 students') }}{% endif %}
+  {% if current_user.has('course.read') %}{{ action('courses.list_courses', 'layers', 'Browse courses' if 'ALL' in current_user.scopes('course.read') else 'Grade my courses', 'Course rosters') }}{% endif %}
+  {% if current_user.has('student.search') %}{{ action('students.list_students', 'users', 'Student records', 'Search, create and update') }}{% endif %}
+  {% if current_user.has('enrollment.manage') %}{{ action('enrollments.list_enrollments', 'clipboard', 'Enrollments', 'Enroll or drop students') }}{% endif %}
+  {% if current_user.has('user.read') %}{{ action('admin.list_users', 'key', 'Users & roles', 'Accounts and role assignments') }}{% endif %}
+  {% if current_user.has('audit.read') %}
+  {{ action('audit_views.logs', 'activity', 'Audit log', 'Security events') }}
+  {{ action('audit_views.verify', 'link', 'Verify integrity', 'Recompute the hash chain') }}
+  {% endif %}
+  {% if current_user.has('policy.read') %}{{ action('audit_views.policy', 'shield', 'Access policy', 'Roles, permissions, conflicts') }}{% endif %}
+  {{ action('account.account', 'lock', 'My account', 'Name and password') }}
+  </nav>
+</aside>
+</div>
 {% endblock %}
+
+{% macro action(endpoint, icon_name, title, sub) -%}
+<a class="action-row" href="{{ url_for(endpoint, **kwargs) }}">{{ ui.icon(icon_name) }}<span><b>{{ title }}</b><span>{{ sub }}</span></span>{{ ui.icon('chevron-right', 'go') }}</a>
+{%- endmacro %}
+
+{% macro class_table(rows, title, sub) -%}
+<div class="card">
+  <div class="card-head"><div><h2>{{ title }}</h2><p>{{ sub }}</p></div>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('courses.list_courses') }}">All courses</a></div>
+  {% if rows %}
+  <div class="table-wrap"><table class="classes">
+    <thead><tr><th>Class</th><th>Status</th><th>Seats</th><th class="num">Totals recorded</th><th></th></tr></thead>
+    <tbody>
+    {% for c in rows %}
+      <tr data-row><td><span class="stamp">{{ c.code }}</span> {{ c.title }}</td>
+        <td>{% if c.started_at %}<span class="badge info">Started</span>{% elif c.is_locked %}<span class="badge warn">Enrollment closed</span>{% else %}<span class="badge ok">Open</span>{% endif %}</td>
+        <td class="seat-cell"><span class="meter"><span class="fill w{{ c.enrolled|bucket(c.capacity) }}{{ ' full' if c.enrolled >= c.capacity }}"></span></span><span class="mono">{{ c.enrolled }}/{{ c.capacity }}</span></td>
+        <td class="num mono">{{ c.graded }}/{{ c.enrolled }}</td>
+        <td class="num"><a href="{{ url_for('courses.roster', course_id=c.id) }}">Roster</a></td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}{{ ui.empty('layers', 'No classes yet') }}{% endif %}
+</div>
+{%- endmacro %}

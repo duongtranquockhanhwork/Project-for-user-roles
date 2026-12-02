@@ -82,7 +82,15 @@ def score_class(score):
     return "fail"
 
 
+def bucket(value, maximum):
+    """Bar length in tenths (class w0-w10): inline styles are blocked by the CSP."""
+    if value is None or not maximum:
+        return 0
+    return max(0, min(10, round(float(value) / float(maximum) * 10)))
+
+
 def init_app(app):
     app.jinja_env.globals["ICONS"] = ICONS
     app.jinja_env.filters["initials"] = initials
     app.jinja_env.filters["score_class"] = score_class
+    app.jinja_env.filters["bucket"] = bucket

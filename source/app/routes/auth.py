@@ -186,6 +186,12 @@ def dashboard():
             "  FROM enrollments e JOIN courses c ON c.id = e.course_id "
             "  LEFT JOIN grades gr ON gr.enrollment_id = e.id WHERE e.student_id = %s",
             (user.student_id,))
+        # own transcript: the same rows as the student's grade page
+        stats["student"]["ledger"] = db.query_all(
+            "SELECT c.code, c.title, c.credits, gr.process1, gr.process2, gr.midterm, gr.final_exam, gr.score "
+            "  FROM enrollments e JOIN courses c ON c.id = e.course_id "
+            "  LEFT JOIN grades gr ON gr.enrollment_id = e.id "
+            " WHERE e.student_id = %s AND e.status = 'ENROLLED' ORDER BY c.code", (user.student_id,))
     if "ASSIGNED" in user.scopes("course.read"):
         stats["lecturer"] = db.query_one(
             "SELECT count(DISTINCT cl.course_id) AS courses, "
@@ -194,11 +200,15 @@ def dashboard():
             "  FROM course_lecturers cl "
             "  LEFT JOIN enrollments e ON e.course_id = cl.course_id "
             "  LEFT JOIN grades gr ON gr.enrollment_id = e.id WHERE cl.lecturer_id = %s", (user.id,))
+        # the lecturer's own classes (scope ASSIGNED), as on the course list
+        stats["lecturer"]["classes"] = _class_rows(lecturer_id=user.id)
     if user.has("student.search"):
         stats["registrar"] = db.query_one(
             "SELECT (SELECT count(*) FROM students) AS students, "
             "       (SELECT count(*) FROM enrollments WHERE status = 'ENROLLED') AS enrollments, "
             "       (SELECT count(*) FROM courses) AS courses")
+        if "ALL" in user.scopes("course.read"):
+            stats["registrar"]["classes"] = _class_rows()
     if user.has("audit.read"):
         stats["auditor"] = db.query_one(
             "SELECT count(*) AS entries, "
@@ -206,9 +216,29 @@ def dashboard():
             "       count(*) FILTER (WHERE event_type = 'LOGIN_FAILURE' "
             "                        AND ts > now() - interval '24 hours') AS failed_logins "
             "  FROM audit_logs")
+        stats["auditor"]["recent"] = db.query_all(
+            "SELECT id, ts, actor_username, event_type, result, entry_hash "
+            "  FROM audit_logs ORDER BY id DESC LIMIT 7")
     if user.has("user.read"):
         stats["admin"] = db.query_one(
             "SELECT count(*) AS users, count(*) FILTER (WHERE is_active) AS active, "
             "       count(*) FILTER (WHERE NOT is_active) AS disabled, "
             "       count(*) FILTER (WHERE locked_until > now()) AS locked FROM users")
+        stats["admin"]["roles"] = db.query_all(
+            "SELECT r.name, count(ur.user_id) AS members "
+            "  FROM roles r LEFT JOIN user_roles ur ON ur.role_id = r.id "
+            " GROUP BY r.name ORDER BY count(ur.user_id) DESC, r.name")
     return render_template("dashboard.html", stats=stats)
+
+
+def _class_rows(lecturer_id=None):
+    """Seat and grading figures per class: all classes, or only one lecturer's."""
+    return db.query_all(
+        "SELECT c.id, c.code, c.title, c.capacity, c.is_locked, c.started_at, "
+        "       count(e.id) FILTER (WHERE e.status = 'ENROLLED') AS enrolled, "
+        "       count(gr.score) FILTER (WHERE e.status = 'ENROLLED') AS graded "
+        "  FROM courses c LEFT JOIN course_lecturers cl ON cl.course_id = c.id "
+        "  LEFT JOIN enrollments e ON e.course_id = c.id "
+        "  LEFT JOIN grades gr ON gr.enrollment_id = e.id "
+        " WHERE %(lid)s::int IS NULL OR cl.lecturer_id = %(lid)s "
+        " GROUP BY c.id ORDER BY c.code", {"lid": lecturer_id})

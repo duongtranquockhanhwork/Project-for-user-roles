@@ -1,8 +1,8 @@
-Evidence for T09 - generated 2026-11-30 22:40:37
+Evidence for T09 - generated 2026-12-02 11:45:52
 Target: http://localhost:8000
 
 ### Roster of assigned course IS101
 > GET /courses/1/roster
 < HTTP 200
 < Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
-< page text: IS101 · University Records System UniRecords University Records System Overview Dashboard My account Classes Class catalog Academic My courses Faculty of Information Technology UniRecords IS101 class DL Dr. Linh Lecturer lecturer01 · Lecturer Class IS101 · Information Security 3 credits · semester 2026-1 · lecturer: Dr. Linh Lecturer Started Enrollment closed All classes 3 Students (max 30) 3 Final totals published 7.82 Class average Class status Started on 30 Nov 2026. The lecturer can no longer leave this class; enrollment can still be opened or closed. Open enrollment Students and grades We
+< page text: IS101 · University Records System UniRecords University Records System Overview Dashboard My account Classes Class catalog Academic My courses Faculty of Information Technology UniRecords IS101 class DL Dr. Linh Lecturer lecturer01 · Lecturer Class IS101 · Information Security 3 credits · semester 2026-1 · lecturer: Dr. Linh Lecturer Started Enrollment closed All classes 3 Students (max 30) 3 Final totals published 7.82 Class average Class status Started on 02 Dec 2026. The lecturer can no longer leave this class; enrollment can still be opened or closed. Open enrollment Students and grades We

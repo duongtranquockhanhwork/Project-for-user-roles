@@ -1,9 +1,9 @@
-Evidence for T48 - generated 2026-11-30 22:42:25
+Evidence for T48 - generated 2026-12-02 11:47:40
 Target: http://localhost:8000
 
 ### Registrar creates a class
 > POST /courses
-> body: code=TRS9812&title=Test+Class+TRS9812&credits=3&semester=2026-1&capacity=30&lecturer=&csrf_token=[REDACTED]
+> body: code=TLH7196&title=Test+Class+TLH7196&credits=3&semester=2026-1&capacity=30&lecturer=&csrf_token=[REDACTED]
 < HTTP 302
 < Location: /courses/6/roster?notice=course_created
 < Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
@@ -11,28 +11,28 @@ Target: http://localhost:8000
 
 ### Capacity 31
 > POST /courses
-> body: code=TYP2352&title=Test+Class+TYP2352&credits=3&semester=2026-1&capacity=31&lecturer=&csrf_token=[REDACTED]
+> body: code=TGQ5878&title=Test+Class+TGQ5878&credits=3&semester=2026-1&capacity=31&lecturer=&csrf_token=[REDACTED]
 < HTTP 400
 < Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
 < page text: Error 400 · University Records System UniRecords University Records System Overview Dashboard My account Academic Courses Students Enrollments Faculty of Information Technology UniRecords Error 400 RR Rita Registrar registrar01 · Registrar Error 400 Invalid request The request was invalid. Capacity must be a whole number between 1 and 30. Back to dashboard UniRecords · University Records System · Faculty of Information Technology, Ton Duc Thang University · 2026
 
 ### admin01 creates a class
 > POST /courses
-> body: code=THE7063&title=Test+Class+THE7063&credits=3&semester=2026-1&capacity=30&lecturer=&csrf_token=[REDACTED]
+> body: code=TNF4436&title=Test+Class+TNF4436&credits=3&semester=2026-1&capacity=30&lecturer=&csrf_token=[REDACTED]
 < HTTP 403
 < Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
 < page text: Error 403 · University Records System UniRecords University Records System Overview Dashboard My account Administration Users & roles Password requests Secure session · server-side RBAC UniRecords Error 403 AA Alice Admin admin01 · Admin Error 403 Access denied You are not authorized to perform this action. Back to dashboard UniRecords · University Records System · Faculty of Information Technology, Ton Duc Thang University · 2026
 
 ### lecturer01 creates a class
 > POST /courses
-> body: code=TBR9867&title=Test+Class+TBR9867&credits=3&semester=2026-1&capacity=30&lecturer=&csrf_token=[REDACTED]
+> body: code=TLA5460&title=Test+Class+TLA5460&credits=3&semester=2026-1&capacity=30&lecturer=&csrf_token=[REDACTED]
 < HTTP 403
 < Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
 < page text: Error 403 · University Records System UniRecords University Records System Overview Dashboard My account Classes Class catalog Academic My courses Faculty of Information Technology UniRecords Error 403 DL Dr. Linh Lecturer lecturer01 · Lecturer Error 403 Access denied You are not authorized to perform this action. Back to dashboard UniRecords · University Records System · Faculty of Information Technology, Ton Duc Thang University · 2026
 
 ### student01 creates a class
 > POST /courses
-> body: code=TTQ7073&title=Test+Class+TTQ7073&credits=3&semester=2026-1&capacity=30&lecturer=&csrf_token=[REDACTED]
+> body: code=TSY6690&title=Test+Class+TSY6690&credits=3&semester=2026-1&capacity=30&lecturer=&csrf_token=[REDACTED]
 < HTTP 403
 < Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
 < page text: Error 403 · University Records System UniRecords University Records System Overview Dashboard My account My studies My profile My enrollments My grades Classes Class catalog Faculty of Information Technology UniRecords Error 403 NA Nguyen Van An student01 · Student Error 403 Access denied You are not authorized to perform this action. Back to dashboard UniRecords · University Records System · Faculty of Information Technology, Ton Duc Thang University · 2026
