@@ -3,8 +3,7 @@
 **Course:** Introduction to Information Security, Faculty of Information Technology, Ton Duc Thang University (academic year 2026–2027)
 **Instructor:** Ph.D Huynh Ngoc Tu
 
-| Member | Student ID 
-|---|---|---|
+| Member - Student ID 
 | Trieu Ngoc Van Anh - 524H0005 
 | Duong Tran Quoc Khanh - 523H0040 
 | Nguyen Vo Thanh Tu - 523H0189 
