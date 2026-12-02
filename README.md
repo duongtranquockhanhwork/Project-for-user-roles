@@ -5,9 +5,9 @@
 
 | Member | Student ID | Primary responsibility |
 |---|---|---|
-| Trieu Ngoc Van Anh | 524H0005 | Threat modeling and access-control design |
-| Duong Tran Quoc Khanh | 523H0040 | Authentication, authorization and implementation |
-| Nguyen Vo Thanh Tu | 523H0189 | Database security, testing and audit logging |
+| Trieu Ngoc Van Anh | 524H0005 | 
+| Duong Tran Quoc Khanh | 523H0040 | 
+| Nguyen Vo Thanh Tu | 523H0189 | 
 
 This project is a web-based University Records System. It manages users, student profiles, classes, enrollments,
 grades (four weighted components) and a security audit log, and it enforces role-based access control for five
